@@ -19,7 +19,16 @@ class Store(private val file: File) {
 
     fun page(i: Int): PageData = pages.getOrPut(i) { PageData() }
 
-    fun save() {
+    fun save() = writeText(toJsonString())
+
+    @Synchronized
+    fun writeText(text: String) {
+        val tmp = File(file.path + ".tmp")
+        tmp.writeText(text)
+        tmp.renameTo(file)
+    }
+
+    fun toJsonString(): String {
         val root = JSONObject()
         val pj = JSONObject()
         for ((idx, d) in pages) {
@@ -39,9 +48,7 @@ class Store(private val file: File) {
             pj.put(idx.toString(), o)
         }
         root.put("pages", pj)
-        val tmp = File(file.path + ".tmp")
-        tmp.writeText(root.toString())
-        tmp.renameTo(file)
+        return root.toString()
     }
 
     fun load() {
